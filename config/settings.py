@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 from .admin_theme import UNFOLD
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+# Permite executar migrações de produção sem substituir o .env local.
+load_dotenv(BASE_DIR / os.getenv("DJANGO_ENV_FILE", ".env"))
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50:
@@ -53,7 +54,14 @@ if os.getenv("DB_ENGINE", "sqlite") == "postgresql":
         "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
         "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": 0,
+        # O pooler em modo transaction não preserva cursores entre transações.
+        "DISABLE_SERVER_SIDE_CURSORS": True,
+        "OPTIONS": {
+            "sslmode": os.getenv("POSTGRES_SSLMODE", "require"),
+            "prepare_threshold": None,
+            "connect_timeout": 10,
+        },
     }}
 else:
     DATABASES = {"default": {

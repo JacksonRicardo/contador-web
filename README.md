@@ -4,7 +4,7 @@ Sistema de contagem de participações por atividade, com acesso por usuário, d
 
 Cada operador acompanha as atividades atribuídas a ele. A gestão pode consultar todas as atividades, comparar períodos e exportar os resultados em Excel ou PDF.
 
-[Como rodar](#como-rodar-no-windows) · [Configurar a equipe](#configurar-a-equipe-e-as-atividades) · [Como contar](#como-funciona-a-contagem) · [Relatórios](#relatórios-e-visão-geral) · [Admin](#painel-administrativo) · [Manutenção](#estrutura-e-manutenção)
+[Como rodar](#como-rodar-no-windows) · [Configurar a equipe](#configurar-a-equipe-e-as-atividades) · [Como contar](#como-funciona-a-contagem) · [Relatórios](#relatórios-e-visão-geral) · [Admin](#painel-administrativo) · [Publicar na Vercel](docs/DEPLOY_VERCEL_SUPABASE.md) · [Manutenção](#estrutura-e-manutenção)
 
 > As imagens deste README usam usuários e contagens fictícios, gerados em um banco temporário. Esses dados e contas de demonstração não são inseridos no banco usado pelo sistema.
 
@@ -288,7 +288,7 @@ Depois de atualizar os arquivos do projeto:
 
 Reinicie o servidor. Se o navegador mantiver estilos antigos, use **Ctrl+F5**.
 
-`requirements-lock.txt` registra as versões verificadas; `requirements.txt` define as faixas permitidas. Ao atualizar dependências, execute as verificações e atualize o arquivo de versões fixas.
+`requirements-lock.txt` registra as versões verificadas; `requirements.txt` define as faixas permitidas e aplica esse arquivo como restrição para reproduzir a instalação na Vercel. Ao atualizar dependências, execute as verificações e atualize o arquivo de versões fixas.
 
 ### Verificações
 
@@ -313,12 +313,14 @@ O script abre um servidor temporário, cria dados fictícios, captura as oito te
 
 ## Produção e proteção dos dados
 
+Para **Vercel + Supabase**, siga o [guia de publicação](docs/DEPLOY_VERCEL_SUPABASE.md). Ele explica o pooler, as variáveis, a preparação do banco e a publicação pelo GitHub. O arquivo `.env.production.example` serve de modelo; use `DJANGO_ENV_FILE` para selecionar um arquivo local de produção sem substituir o `.env` de desenvolvimento.
+
 A configuração de produção exige **PostgreSQL**, `DJANGO_DEBUG=False`, chave exclusiva, hosts explícitos e HTTPS. SQLite é usado no desenvolvimento local.
 
 1. Configure o `.env` com `DB_ENGINE=postgresql`, credenciais `POSTGRES_*`, domínio em `DJANGO_ALLOWED_HOSTS` e origem HTTPS em `DJANGO_CSRF_TRUSTED_ORIGINS`.
 2. Defina uma chave aleatória exclusiva com pelo menos 50 caracteres e `DJANGO_DEBUG=False`.
 3. Execute `migrate`, `collectstatic --noinput` e `check --deploy`.
-4. Sirva a aplicação com `waitress-serve --listen=127.0.0.1:8000 config.wsgi:application`, atrás de um proxy com certificado HTTPS. O WhiteNoise serve os arquivos estáticos.
+4. Em um servidor próprio, sirva a aplicação com `waitress-serve --listen=127.0.0.1:8000 config.wsgi:application`, atrás de um proxy com certificado HTTPS. O WhiteNoise serve os arquivos estáticos. Na Vercel, use o preset Django e a preparação automática de estáticos da plataforma.
 5. Ative `DJANGO_TRUST_PROXY=True` somente quando o proxy confiável remover e definir `X-Forwarded-Proto` e o acesso direto ao servidor estiver bloqueado.
 6. Configure backups do PostgreSQL e retenção dos logs de acesso.
 
