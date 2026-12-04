@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block branding %}{% include 'unfold/helpers/site_branding.html' %}{% endblock %}
+{% block content %}
+  <div class="cf-admin">
+    <section class="cf-admin-intro">
+      <div>
+        <span class="cf-admin-eyebrow">SUA OPERAÇÃO EM DIA</span>
+        <h1>Olá, {{ user.first_name|default:user.get_username }}.</h1>
+        <p>Acompanhe o dia da equipe. Os principais acessos estão logo abaixo.</p>
+      </div>
+      {% if perms.counter.register_count %}<a class="cf-admin-button" href="{% url 'counter:index' %}">Abrir contador</a>{% endif %}
+    </section>
+    {% if admin_stats %}
+      <div class="cf-admin-stats" aria-label="Resumo da operação">
+        {% for stat in admin_stats %}
+          <section class="cf-admin-stat"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></section>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <h2 class="cf-admin-section-title">Acessos para o seu dia a dia</h2>
+    <div class="cf-admin-shortcuts">
+      {% for shortcut in admin_shortcuts %}
+        <a class="cf-admin-shortcut" href="{{ shortcut.url }}">
+          <span class="material-symbols-outlined cf-admin-icon" aria-hidden="true">{{ shortcut.icon }}</span>
+          <div><h3>{{ shortcut.title }}</h3><p>{{ shortcut.description }}</p></div>
+        </a>
+      {% empty %}
+        <p>Seus acessos disponíveis estão no menu lateral.</p>
+      {% endfor %}
+    </div>
+    <details class="cf-admin-extra">
+      <summary>Cadastros e configurações avançadas</summary>
+      <div class="cf-admin-models">{% include 'unfold/helpers/app_list_default.html' with show_changelinks=True %}</div>
+    </details>
+  </div>
+{% endblock %}

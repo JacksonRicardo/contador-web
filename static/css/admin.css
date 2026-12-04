@@ -1,0 +1,38 @@
+/* Ajustes do ContaFluxo; os formulários e a navegação usam o tema Unfold. */
+.cf-admin { padding: 1.5rem .5rem; max-width: 1200px; margin: 0 auto; }
+.cf-admin-intro { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; }
+.cf-admin-eyebrow { display: block; font-size: .8125rem; font-weight: 600; letter-spacing: .1em; color: #165e58; margin-bottom: .6rem; }
+.cf-admin-intro h1 { color: #123e3b; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 700; letter-spacing: -.04em; margin-bottom: .6rem; }
+.cf-admin-intro p { font-size: 1rem; line-height: 1.6; color: #60716f; }
+.cf-admin-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .75rem 1.1rem; border-radius: 10px; background: #165e58; color: #fff; font-size: .875rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.cf-admin-button:hover { background: #123e3b; }
+.cf-admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.cf-admin-stat { padding: 1.5rem; border: 1px solid #dce6e3; border-radius: 16px; background: #fff; box-shadow: 0 5px 20px #123e3b05; }
+.cf-admin-stat span { display: block; color: #60716f; font-size: .875rem; }
+.cf-admin-stat strong { display: block; color: #123e3b; font-size: 2.75rem; font-weight: 650; line-height: 1.2; margin-top: .65rem; font-variant-numeric: tabular-nums; }
+.cf-admin-stat:first-child { background: #123e3b; border-color: #123e3b; }
+.cf-admin-stat:first-child span { color: #d6e8e2; }
+.cf-admin-stat:first-child strong { color: #fff; }
+.cf-admin-section-title { color: #213b38; font-size: 1.125rem; font-weight: 650; margin-bottom: 1rem; }
+.cf-admin-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cf-admin-shortcut { display: grid; grid-template-columns: 44px 1fr; align-items: start; gap: 1rem; padding: 1.5rem; border: 1px solid #dce6e3; border-radius: 16px; color: #203c3b; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.cf-admin-shortcut:hover { border-color: #165e58; box-shadow: 0 5px 20px #123e3b08; }
+.cf-admin-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; background: #e9f3ee; color: #165e58; border-radius: 12px; }
+.cf-admin-shortcut h3 { color: #123e3b; font-size: 1.125rem; font-weight: 650; margin-bottom: .5rem; }
+.cf-admin-shortcut p { color: #60716f; font-size: 1rem; line-height: 1.6; }
+.cf-admin-extra { margin-top: 2rem; border-top: 1px solid #dfe7e3; padding-top: 1rem; }
+.cf-admin-extra summary { padding: .5rem 0; color: #176c60; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.cf-admin-models { display: grid; gap: 1.5rem; margin-top: 1rem; }
+.cf-admin a:focus-visible { outline: 3px solid #a96e16; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .cf-admin-intro { flex-direction: column; align-items: flex-start; }
+  .cf-admin-stats { grid-template-columns: 1fr; }
+  .cf-admin-stat { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; }
+  .cf-admin-stat strong { margin: 0; font-size: 2rem; }
+  .cf-admin-shortcuts { grid-template-columns: 1fr; }
+  .cf-admin { padding: 1rem 0; }
+  .cf-admin-shortcut { padding: 1.25rem; gap: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-admin-shortcut { transition: none; }
+}

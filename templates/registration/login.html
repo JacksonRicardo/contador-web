@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}
+  Entrar · ContaFluxo
+{% endblock %}
+{% block content %}
+  <div class="login-layout">
+    <section class="login-intro">
+      <span class="eyebrow">BEM-VINDO AO CONTAFLUXO</span>
+      <h1>Seu dia,<br>mais organizado.</h1>
+      <p>Uma forma simples de contar participações, cuidar das atividades e acompanhar os resultados da equipe.</p>
+      <ul class="login-features">
+        <li><span>{% include 'includes/icon.html' with name='activity' %}</span>Registre cada participação</li>
+        <li><span>{% include 'includes/icon.html' with name='team' %}</span>Organize as atividades da equipe</li>
+        <li><span>{% include 'includes/icon.html' with name='chart' %}</span>Acompanhe os resultados do dia</li>
+      </ul>
+    </section>
+    <section class="panel login-panel">
+      <span class="eyebrow">VAMOS COMEÇAR?</span>
+      <h2>Entre na sua conta</h2>
+      <p class="text-secondary">Use seu usuário e senha para continuar.</p>
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">Usuário ou senha incorretos. Confira os dados.</div>
+      {% endif %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+        <label class="form-label" for="id_username">Usuário</label>
+        <input class="form-control mb-3" id="id_username" name="username" autocomplete="username" maxlength="150" value="{{ form.username.value|default:'' }}" required autofocus>
+        <label class="form-label" for="id_password">Senha</label>
+        <input class="form-control mb-4" id="id_password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary w-100" type="submit">Entrar no ContaFluxo</button>
+      </form>
+      <p class="login-support">Esqueceu sua senha? Fale com o administrador da sua equipe.</p>
+    </section>
+  </div>
+{% endblock %}

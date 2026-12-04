@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123e3b">
+    <title>
+      {% block title %}
+        ContaFluxo
+      {% endblock %}
+    </title>
+    <link rel="stylesheet" href="{% static 'unfold/fonts/inter/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block head %}
+    {% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <header class="app-header">
+      <div class="container app-nav">
+        <a class="brand" href="{% url 'counter:index' %}">
+          <span class="brand-mark" aria-hidden="true">＋</span>
+          <span class="brand-copy"><strong>ContaFluxo</strong><span>Contagem de atividades</span></span>
+        </a>
+        {% if user.is_authenticated %}
+          <nav class="nav-links" aria-label="Principal">
+            {% if perms.counter.register_count %}
+              <a href="{% url 'counter:index' %}" {% if request.resolver_match.app_name == 'counter' %} aria-current="page" {% endif %} >Contador</a>
+            {% endif %}
+            {% if perms.reports.view_dashboard %}
+              <a href="{% url 'reports:dashboard' %}" {% if request.resolver_match.app_name == 'reports' %} aria-current="page" {% endif %} >Relatórios</a>
+            {% endif %}
+            {% if perms.activities.view_activity %}
+              <a href="{% url 'activities:index' %}" {% if request.resolver_match.app_name == 'activities' %} aria-current="page" {% endif %} >Atividades</a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="{% url 'admin:index' %}">Admin</a>
+            {% endif %}
+          </nav>
+          <div class="user-menu">
+            <a href="{% url 'password_change' %}" class="user-name" aria-label="Minha conta de {{ user.get_username }}: alterar senha" {% if request.resolver_match.url_name == 'password_change' %}aria-current="page"{% endif %}>
+              <span class="user-avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+              <span class="user-account-info">
+                <span class="user-account-name">{{ user.get_full_name|default:user.get_username }}</span>
+                <span class="user-account-action">Minha conta</span>
+              </span>
+            </a>
+            <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn-outline-secondary logout" type="submit">Sair</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </header>
+    <main id="content" class="container main-content">
+      {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %} alert-danger {% else %} alert-success {% endif %} " role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}
+      {% endblock %}
+    </main>
+    <footer class="container app-footer">
+      <span>ContaFluxo · Cada registro conta.</span>
+      <span>Horário de Brasília</span>
+    </footer>
+    {% block scripts %}
+    {% endblock %}
+  </body>
+</html>

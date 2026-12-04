@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+  <section class="panel narrow">
+    <span class="eyebrow">PROTEÇÃO DE ACESSO</span>
+    <h1>Aguarde para tentar novamente</h1>
+    <p>Ocorreram várias tentativas de acesso sem sucesso. Aguarde 15 minutos ou procure o administrador.</p>
+    <a class="btn btn-primary" href="{% url 'login' %}">Voltar para entrar</a>
+  </section>
+{% endblock %}

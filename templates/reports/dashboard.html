@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}
+  Dashboard · ContaFluxo
+{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">VISÃO ADMINISTRATIVA</span>
+      <h1>O movimento em números.</h1>
+      <p>Veja os resultados da equipe, compare atividades e encontre os horários de maior movimento.</p>
+    </div>
+    {% if report and perms.reports.export_reports %}
+      <div class="export-actions">
+        <a class="btn btn-outline-primary" href="{% url 'reports:export' 'excel' %}?{{ query }}">Baixar Excel</a>
+        <a class="btn btn-primary" href="{% url 'reports:export' 'pdf' %}?{{ query }}">Baixar PDF</a>
+      </div>
+    {% endif %}
+  </div>
+  <form method="get" class="panel report-filters mb-4">{{ form.non_field_errors }}<div class="row g-3 align-items-end">
+      {% for field in form %}
+        <div class=" {% if field.name == 'activity' %} col-12 col-md-4 {% else %} col-6 col-md-3 {% endif %} ">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <div class="col-12 col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Aplicar filtros</button>
+      </div>
+    </div>
+  </form>
+  {% if report %}
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <section class="panel metric-card metric-featured">
+          <span class="eyebrow">CONTAGENS VÁLIDAS</span>
+          <div class="metric-value">{{ report.total }}</div>
+          <span>participações no período</span>
+        </section>
+      </div>
+      <div class="col-12 col-md-4">
+        <section class="panel metric-card">
+          <span class="eyebrow">TURNO MAIS MOVIMENTADO</span>
+          <div class="metric-text">{{ report.peak_shift }}</div>
+          <span>maior volume de participações</span>
+        </section>
+      </div>
+      <div class="col-12 col-md-4">
+        <section class="panel metric-card">
+          <span class="eyebrow">FAIXA HORÁRIA DE PICO</span>
+          <div class="metric-text">{{ report.peak_hour }}</div>
+          <span>{{ report.peak_total }} participações · acumulado no período</span>
+        </section>
+      </div>
+    </div>
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-7">
+        <section class="panel h-100">
+          <div class="section-heading">
+            <h2>Movimento por turno</h2>
+            <span class="small text-secondary">{{ report.start|date:'d/m' }} a {{ report.end|date:'d/m/Y' }}</span>
+          </div>
+          {% for shift in report.shifts %}
+            <div class="shift-row">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <strong>{{ shift.name }}</strong>
+                  <span class="small text-secondary ms-2">{{ shift.range }}</span>
+                </div>
+                <strong>{{ shift.total }}</strong>
+              </div>
+                <p class="small text-secondary mt-2 mb-0">Pico: {{ shift.peak_hour }} · Participações no pico: {{ shift.peak_total }}</p>
+              <div class="progress" role="progressbar" aria-label="Participações no turno {{ shift.name }}" aria-valuenow="{{ shift.total }}" aria-valuemin="0" aria-valuemax="{{ report.total|default:1 }}">
+                <div class="progress-bar shift-{{ forloop.counter }}" style="width: {% widthratio shift.total report.total 100 %}%">
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+      </div>
+      <div class="col-12 col-lg-5">
+        <section class="panel h-100">
+          <h2>Participações por atividade</h2>
+          <div class="table-responsive">
+            <table class="table activity-table">
+              <thead>
+                <tr>
+                  <th scope="col">Atividade</th>
+                  <th scope="col" class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for activity in report.activities %}
+                  <tr>
+                    <td>{{ activity.activity__name }}</td>
+                    <td class="text-end fw-bold">{{ activity.total }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="2" class="text-secondary">Nenhum registro no período.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Ao longo do dia</h2>
+          <p class="small text-secondary mb-0">Participações por hora, somadas nos dias selecionados.</p>
+        </div>
+      </div>
+      <div class="hour-chart" role="img" aria-label="Gráfico de participações por hora. Os valores também estão disponíveis na tabela abaixo.">
+        {% for hour in report.hours %}
+          <div class="hour-column" title="{{ hour.label }}: {{ hour.total }} participações">
+            <div class="hour-track">
+              <div class="hour-bar" style="height: {{ hour.percent }}%">
+              </div>
+            </div>
+            <span>{{ hour.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <details class="mt-4">
+        <summary>Consultar valores por hora</summary>
+        <div class="table-responsive mt-3">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Hora</th>
+                <th scope="col">Participações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for hour in report.hours %}
+                <tr>
+                  <td>{{ hour.label }}</td>
+                  <td>{{ hour.total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <p class="count-help">Correções no período: {{ report.corrections }}. Correções são descontadas do horário da contagem original. Noite inclui a madrugada (00h às 05h59). Empates são exibidos. O Excel inclui o histórico de operadores e ajustes.</p>
+  {% else %}
+    <div class="panel empty-state">
+      <h2>Confira os filtros</h2>
+      <p>Corrija os campos indicados para visualizar o relatório.</p>
+    </div>
+  {% endif %}
+{% endblock %}

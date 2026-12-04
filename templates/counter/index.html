@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+  Contador · ContaFluxo
+{% endblock %}
+{% block content %}
+  <div class="page-heading counter-page-heading">
+    <div>
+      <span class="eyebrow">SUA OPERAÇÃO EM DIA</span>
+      <h1>Contagem de hoje</h1>
+      <p>Tudo pronto, {{ user.first_name|default:user.get_username }}. Escolha a atividade e acompanhe o movimento.</p>
+    </div>
+    <div class="date-chip">{% include 'includes/icon.html' with name='calendar' %}{{ today|date:'l, d \d\e F' }}</div>
+  </div>
+  <section class="daily-summary">
+    <div>
+      <span class="eyebrow">TOTAL DE HOJE · {% if all_activities %}ATIVIDADES ATIVAS{% else %}MINHAS ATIVIDADES{% endif %}</span>
+      <div class="summary-count" id="daily-total">{{ total }}</div>
+      <p>participações {% if all_activities %}nas atividades ativas{% else %}nas atividades atribuídas{% endif %}</p>
+    </div>
+    <div class="summary-note">
+      <div>
+        <p><strong>Um toque, uma participação.</strong><br>Se precisar corrigir, use o botão menos.</p>
+        {% if perms.reports.view_dashboard %}<a class="summary-report-link" href="{% url 'reports:dashboard' %}">Ver relatório geral</a>{% endif %}
+      </div>
+    </div>
+  </section>
+  <div class="counter-workspace">
+    {% if activities|length > 1 %}
+      <form method="get" class="activity-picker mb-3" id="activity-picker">
+        <div>
+          <label class="form-label" for="selected-activity">Atividade em atendimento</label>
+          <select class="form-select" name="activity" id="selected-activity">
+            {% for activity in activities %}
+              <option value="{{ activity.pk }}" {% if activity.pk == selected_activity.pk %}selected{% endif %}>{{ activity.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Abrir atividade</button>
+      </form>
+    {% elif selected_activity %}
+      <h2 class="mb-3">Atividade em atendimento</h2>
+    {% endif %}
+  <div id="counter-app" data-snapshot="{% url 'counter:snapshot' %}" data-date="{{ today|date:'Y-m-d' }}" data-activity-ids="{{ activity_ids }}">
+    <div class="alert alert-danger" id="counter-error" role="alert" hidden>
+    </div>
+    <div class="row g-4">
+      {% for card in cards %}
+        <div class="col-12">
+          <article class="panel counter-card" data-id="{{ card.activity.pk }}">
+            <div class="activity-heading">
+              <span class="activity-glyph">{% include 'includes/icon.html' with name='activity' %}</span>
+              <span class="subtle-label">CONTAGEM DO DIA</span>
+            </div>
+            <h2>{{ card.activity.name }}</h2>
+            <p class="activity-description">{{ card.activity.description|default:'Registre as participações nesta atividade.' }}</p>
+            <div class="activity-count" data-count aria-live="polite" aria-atomic="true">{{ card.total }}</div>
+            <p class="count-caption">participações</p>
+            <form method="post" action="{% url 'counter:change' card.activity.pk %}" class="count-form">{% csrf_token %}<input type="hidden" name="operation_id" value="{{ card.operation_id }}">
+              <button class="count-minus" type="submit" name="delta" value="-1" aria-label="Desfazer minha última contagem em {{ card.activity.name }}" {% if not card.can_undo %} disabled {% endif %} >−</button>
+              <button class="count-plus" type="submit" name="delta" value="1" aria-label="Adicionar uma participação em {{ card.activity.name }}">
+                <span aria-hidden="true">＋</span> Adicionar</button>
+            </form>
+          </article>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <section class="panel empty-state">
+            <h3>Nenhuma atividade disponível</h3>
+            <p>{% if all_activities %}Cadastre ou ative uma atividade para começar.{% else %}Peça ao administrador para atribuir uma atividade ativa ao seu usuário.{% endif %}</p>
+            {% if perms.activities.add_activity %}
+              <a class="btn btn-primary" href="{% url 'activities:create' %}">Cadastrar atividade</a>
+            {% endif %}
+          </section>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+    <p class="counter-sync">{% include 'includes/icon.html' with name='sync' %}<span id="sync-status" role="status">Contagem compartilhada · atualização a cada 10 s</span></p>
+  </div>
+  <p class="count-help">A equipe compartilha o total de cada atividade. O botão menos corrige apenas os seus registros de hoje. Amanhã, a contagem começa em zero e o histórico fica salvo.</p>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/counter.js' %}" defer>
+  </script>
+{% endblock %}

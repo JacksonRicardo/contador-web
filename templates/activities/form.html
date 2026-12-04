@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}
+  {% if activity %}
+    Editar
+  {% else %}
+    Nova
+  {% endif %}
+  atividade · ContaFluxo
+{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <a class="btn btn-outline-secondary back-link" href="{% url 'activities:index' %}" aria-label="Voltar para todas as atividades">Voltar</a>
+    <section class="panel mt-4">
+      <span class="eyebrow">ORGANIZAÇÃO</span>
+      <h1 class="h2">
+        {% if activity %}
+          Editar atividade
+        {% else %}
+          Nova atividade
+        {% endif %}
+      </h1>
+      <form method="post" class="mt-4">{% csrf_token %}{{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="mb-4">
+            {% if field.name == 'operators' %}
+              <fieldset aria-describedby="operators-help">
+                <legend class="form-label">{{ field.label|capfirst }}</legend>
+                <p class="small text-secondary" id="operators-help">{{ field.help_text }}</p>
+                <div class="operator-options">
+                  {% for checkbox in field %}
+                    <div class="form-check">{{ checkbox.tag }}<label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label></div>
+                  {% empty %}
+                    <p class="small text-secondary mb-0">Nenhum operador disponível. Crie um usuário no Admin e atribua o grupo Operadores.</p>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% elif field.name == 'active' %}
+              <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">Atividade ativa para contagem</label>
+              </div>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% endif %}
+            {{ field.errors }}</div>
+        {% endfor %}
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">Salvar atividade</button>
+          <a class="btn btn-outline-secondary" href="{% url 'activities:index' %}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

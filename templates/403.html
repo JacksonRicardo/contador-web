@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+  <section class="panel narrow">
+    <span class="eyebrow">ACESSO RESTRITO</span>
+    <h1>Você não tem permissão</h1>
+    <p>Solicite ao administrador o acesso necessário para esta página. Operadores devem pertencer ao grupo Operadores.</p>
+    <a class="btn btn-primary" href="{% url 'counter:index' %}">Ir para o contador</a>
+  </section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+  Atividades · ContaFluxo
+{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ORGANIZAÇÃO</span>
+      <h1>Atividades</h1>
+      <p>Organize suas atividades e escolha quem acompanha cada uma.</p>
+    </div>
+    {% if perms.activities.add_activity %}
+      <a class="btn btn-primary" href="{% url 'activities:create' %}">＋ Nova atividade</a>
+    {% endif %}
+  </div>
+  <div class="row g-4">
+    {% for activity in activities %}
+      <div class="col-12 col-md-6 col-xl-4">
+        <article class="panel activity-management-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="activity-glyph">{% include 'includes/icon.html' with name='activity' %}</span>
+            <span class="badge {% if activity.active %} badge-active {% else %} text-bg-secondary {% endif %} ">
+              {% if activity.active %}
+                Ativa
+              {% else %}
+                Inativa
+              {% endif %}
+            </span>
+          </div>
+          <h2 class="h4">{{ activity.name }}</h2>
+          <p class="text-secondary">{{ activity.description|default:'Sem descrição.' }}</p>
+          <p class="activity-team"><span>Equipe responsável</span>
+            {% for operator in activity.operators.all %}{{ operator.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum atribuído{% endfor %}
+          </p>
+          <div class="d-flex flex-wrap gap-2 activity-actions">
+            {% if perms.activities.change_activity %}
+              <a class="btn btn-outline-primary" href="{% url 'activities:edit' activity.pk %}">{% include 'includes/icon.html' with name='edit' %}Editar atividade</a>
+            {% endif %}
+            {% if perms.activities.delete_activity %}
+              <a class="btn btn-outline-danger" href="{% url 'activities:delete' activity.pk %}" data-delete-activity="{{ activity.name }}" aria-label="Excluir atividade {{ activity.name }}">{% include 'includes/icon.html' with name='trash' %}Excluir atividade</a>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="panel empty-state">
+          <h2>Seu primeiro registro começa aqui</h2>
+          <p>Cadastre atividades como Parquinho e Piscina aquática.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="count-help">Excluir uma atividade apaga todo o histórico dela. Para pausar o uso e manter os relatórios, desative a atividade em Editar atividade.</p>
+  {% if perms.activities.delete_activity %}
+    <dialog class="delete-dialog" id="delete-activity-dialog" aria-labelledby="delete-activity-title" aria-describedby="delete-activity-description delete-activity-warning">
+      <h2 class="h3" id="delete-activity-title">Excluir atividade?</h2>
+      <p id="delete-activity-description">A atividade <strong data-delete-activity-name></strong> e todo o histórico de contagens dela serão excluídos permanentemente.</p>
+      <p class="text-danger fw-semibold" id="delete-activity-warning">Esta ação não pode ser desfeita.</p>
+      <form method="post" class="d-flex flex-wrap justify-content-end gap-2 mt-4" data-delete-activity-form>
+        {% csrf_token %}
+        <button class="btn btn-outline-secondary" type="button" data-delete-activity-cancel autofocus>Cancelar</button>
+        <button class="btn btn-danger" type="submit">Sim, excluir atividade</button>
+      </form>
+    </dialog>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/activities.js' %}" defer></script>
+{% endblock %}
