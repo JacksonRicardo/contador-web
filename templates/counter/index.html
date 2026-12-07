@@ -12,6 +12,7 @@
     </div>
     <div class="date-chip">{% include 'includes/icon.html' with name='calendar' %}{{ today|date:'l, d \d\e F' }}</div>
   </div>
+  <div class="counter-layout">
   <section class="daily-summary">
     <div>
       <span class="eyebrow">TOTAL DE HOJE · {% if all_activities %}ATIVIDADES ATIVAS{% else %}MINHAS ATIVIDADES{% endif %}</span>
@@ -49,10 +50,12 @@
         <div class="col-12">
           <article class="panel counter-card" data-id="{{ card.activity.pk }}">
             <div class="activity-heading">
-              <span class="activity-glyph">{% include 'includes/icon.html' with name='activity' %}</span>
+              <div class="counter-activity-title">
+                <span class="activity-glyph">{% include 'includes/icon.html' with name='activity' %}</span>
+                <h2>{{ card.activity.name }}</h2>
+              </div>
               <span class="subtle-label">CONTAGEM DO DIA</span>
             </div>
-            <h2>{{ card.activity.name }}</h2>
             <p class="activity-description">{{ card.activity.description|default:'Registre as participações nesta atividade.' }}</p>
             <div class="activity-count" data-count aria-live="polite" aria-atomic="true">{{ card.total }}</div>
             <p class="count-caption">participações</p>
@@ -79,6 +82,7 @@
     <p class="counter-sync">{% include 'includes/icon.html' with name='sync' %}<span id="sync-status" role="status">Contagem compartilhada · atualização a cada 10 s</span></p>
   </div>
   <p class="count-help">A equipe compartilha o total de cada atividade. O botão menos corrige apenas os seus registros de hoje. Amanhã, a contagem começa em zero e o histórico fica salvo.</p>
+  </div>
 {% endblock %}
 {% block scripts %}
   <script src="{% static 'js/counter.js' %}" defer>

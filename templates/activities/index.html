@@ -35,10 +35,10 @@
           </p>
           <div class="d-flex flex-wrap gap-2 activity-actions">
             {% if perms.activities.change_activity %}
-              <a class="btn btn-outline-primary" href="{% url 'activities:edit' activity.pk %}">{% include 'includes/icon.html' with name='edit' %}Editar atividade</a>
+              <a class="btn btn-outline-primary" href="{% url 'activities:edit' activity.pk %}" aria-label="Editar atividade {{ activity.name }}">{% include 'includes/icon.html' with name='edit' %}Editar</a>
             {% endif %}
             {% if perms.activities.delete_activity %}
-              <a class="btn btn-outline-danger" href="{% url 'activities:delete' activity.pk %}" data-delete-activity="{{ activity.name }}" aria-label="Excluir atividade {{ activity.name }}">{% include 'includes/icon.html' with name='trash' %}Excluir atividade</a>
+              <a class="btn btn-outline-danger" href="{% url 'activities:delete' activity.pk %}" data-delete-activity="{{ activity.name }}" aria-label="Excluir atividade {{ activity.name }}">{% include 'includes/icon.html' with name='trash' %}Excluir</a>
             {% endif %}
           </div>
         </article>

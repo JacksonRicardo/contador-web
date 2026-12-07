@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -11,9 +12,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
-def file_response(buffer, extension, content_type):
+def file_response(buffer, extension, content_type, start, end):
     buffer.seek(0)
-    return FileResponse(buffer, as_attachment=True, filename=f"contafluxo-{timezone.localdate()}.{extension}", content_type=content_type)
+    period = f"{start}" if start == end else f"{start}-a-{end}"
+    return FileResponse(buffer, as_attachment=True, filename=f"contafluxo-{period}.{extension}", content_type=content_type)
 
 
 def excel_response(data):
@@ -23,11 +25,16 @@ def excel_response(data):
     for row in [
         ["ContaFluxo", "Relatório de contagens"], ["De", data["start"]], ["Até", data["end"]],
         ["Atividade", str(data["selected_activity"] or "Todas")], ["Fuso", timezone.get_current_timezone_name()],
+        ["Gerado em", data["generated_at"].replace(tzinfo=None)],
         ["Total válido", data["total"]], ["Correções", data["corrections"]],
         ["Turno de maior movimento", data["peak_shift"]], ["Faixa horária de pico (acumulada)", data["peak_hour"]],
     ]:
         summary.append(row)
     sheets = {
+        "Por dia": [["Data", "Manhã", "Tarde", "Noite", "Total"]]
+        + [[day["date"], day["morning"], day["afternoon"], day["night"], day["total"]] for day in data["days"]],
+        "Por dia e atividade": [["Data", "Atividade", "Total"]]
+        + [[item["date"], item["activity__name"], item["total"]] for item in data["daily_activities"]],
         "Turnos": [["Turno", "Horário", "Total", "Hora de pico", "Contagens no pico"]]
         + [[s["name"], s["range"], s["total"], s["peak_hour"], s["peak_total"]] for s in data["shifts"]],
         "Por hora": [["Hora local", "Total"]] + [[h["label"], h["total"]] for h in data["hours"]],
@@ -51,6 +58,10 @@ def excel_response(data):
             for cell in row:
                 if isinstance(cell.value, str):
                     cell.data_type = "s"  # Texto do usuário nunca é fórmula de Excel.
+                elif isinstance(cell.value, datetime):
+                    cell.number_format = "dd/mm/yyyy hh:mm:ss"
+                elif isinstance(cell.value, date):
+                    cell.number_format = "dd/mm/yyyy"
         for cell in sheet[1]:
             cell.font = Font(color="FFFFFF", bold=True)
             cell.fill = PatternFill("solid", fgColor="143F3C")
@@ -58,7 +69,7 @@ def excel_response(data):
             sheet.column_dimensions[column[0].column_letter].width = min(48, max(16, max(len(str(c.value or "")) for c in column) + 2))
     buffer = BytesIO()
     book.save(buffer)
-    return file_response(buffer, "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    return file_response(buffer, "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", data["start"], data["end"])
 
 
 def pdf_response(data):
@@ -69,6 +80,7 @@ def pdf_response(data):
     elements = [Paragraph("ContaFluxo · Relatório de contagens", styles["Title"])]
     for line in [
         f"Período: {data['start']:%d/%m/%Y} a {data['end']:%d/%m/%Y}",
+        f"Gerado em: {data['generated_at']:%d/%m/%Y às %H:%M:%S}",
         f"Atividade: {data['selected_activity'] or 'Todas'}", f"Fuso: {timezone.get_current_timezone_name()}",
         f"Contagens válidas: {data['total']} · Correções: {data['corrections']}",
         f"Turno de maior movimento: {data['peak_shift']}",
@@ -76,6 +88,12 @@ def pdf_response(data):
     ]:
         elements.append(Paragraph(escape(line), body))
     sections = [
+        ("Por dia", [["Data", "Manhã", "Tarde", "Noite", "Total"]]
+         + [[f"{day['date']:%d/%m/%Y}", str(day["morning"]), str(day["afternoon"]), str(day["night"]), str(day["total"])]
+            for day in data["days"]]),
+        ("Por dia e atividade", [["Data", "Atividade", "Total"]]
+         + ([[f"{item['date']:%d/%m/%Y}", item["activity__name"], str(item["total"])] for item in data["daily_activities"]]
+            or [["—", "Nenhuma participação válida no período.", "0"]])),
         ("Por turno", [["Turno", "Horário", "Total", "Hora de pico", "Contagens no pico"]]
          + [[s["name"], s["range"], str(s["total"]), s["peak_hour"], str(s["peak_total"])] for s in data["shifts"]]),
         ("Por atividade", [["Atividade", "Total"]] + [[a["activity__name"], str(a["total"])] for a in data["activities"]]),
@@ -90,4 +108,4 @@ def pdf_response(data):
         elements.append(table)
     elements.extend([Spacer(1, 16), Paragraph("Correções retiram a contagem do horário original. Noite inclui 00h às 05h59. O Excel inclui o histórico completo das operações do período.", body)])
     doc.build(elements)
-    return file_response(buffer, "pdf", "application/pdf")
+    return file_response(buffer, "pdf", "application/pdf", data["start"], data["end"])

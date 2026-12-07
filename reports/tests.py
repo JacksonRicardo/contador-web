@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timedelta
 from io import BytesIO
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import Group, User
@@ -26,9 +27,10 @@ class ReportTests(TestCase):
         cls.pool = Activity.objects.create(name="Piscina", active=False)
         cls.day = timezone.localdate()
 
-    def event(self, hour, activity=None, delta=1, original=None):
-        timestamp = datetime.combine(self.day, datetime.min.time(), tzinfo=ZoneInfo("America/Sao_Paulo")).replace(hour=hour)
-        return CountEvent.objects.create(activity=activity or self.park, user=self.operator, date=self.day,
+    def event(self, hour, activity=None, delta=1, original=None, day=None):
+        day = day or self.day
+        timestamp = datetime.combine(day, datetime.min.time(), tzinfo=ZoneInfo("America/Sao_Paulo")).replace(hour=hour)
+        return CountEvent.objects.create(activity=activity or self.park, user=self.operator, date=day,
                                          delta=delta, correction_of=original, created_at=timestamp, operation_id=uuid.uuid4())
 
     def test_corrected_count_is_removed_from_original_hour(self):
@@ -84,6 +86,8 @@ class ReportTests(TestCase):
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(workbook["Atividades"]["A2"].value, self.park.name)
         self.assertEqual(workbook["Atividades"]["A2"].data_type, "s")
+        self.assertEqual(workbook["Por dia e atividade"]["B2"].value, self.park.name)
+        self.assertEqual(workbook["Por dia e atividade"]["B2"].data_type, "s")
         self.assertEqual(workbook["Histórico"].max_row, 2)
         pdf = self.client.get(reverse("reports:export", args=["pdf"]), query)
         self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF-"))
@@ -116,3 +120,88 @@ class ReportTests(TestCase):
         response = self.client.get(reverse("reports:export", args=["excel"]), query)
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(workbook["Histórico"].max_row, 3)
+
+    def test_daily_totals_keep_local_dates_corrections_and_empty_days(self):
+        first = self.day - timedelta(days=2)
+        second = self.day - timedelta(days=1)
+        self.event(9, day=first)
+        self.event(23, day=first)  # No UTC este registro já está no dia seguinte.
+        self.event(0, day=second)
+        self.event(13, self.pool, day=second)
+        original = self.event(9, day=second)
+        self.event(15, delta=-1, original=original, day=second)
+        self.event(22, day=first - timedelta(days=1))
+        self.event(1, day=self.day + timedelta(days=1))
+
+        data = report_data(first, self.day)
+        self.assertEqual(data["total"], 4)
+        self.assertEqual(data["days"], [
+            {"date": first, "morning": 1, "afternoon": 0, "night": 1, "total": 2},
+            {"date": second, "morning": 0, "afternoon": 1, "night": 1, "total": 2},
+            {"date": self.day, "morning": 0, "afternoon": 0, "night": 0, "total": 0},
+        ])
+        self.assertEqual([(item["date"], item["activity__name"], item["total"])
+                          for item in data["daily_activities"]], [
+            (first, "Parquinho", 2), (second, "Parquinho", 1), (second, "Piscina", 1),
+        ])
+        self.assertEqual(sum(day["total"] for day in data["days"]), data["total"])
+        self.assertEqual(sum(item["total"] for item in data["daily_activities"]), data["total"])
+        filtered = report_data(first, self.day, self.pool)
+        self.assertEqual([day["total"] for day in filtered["days"]], [0, 1, 0])
+        self.assertEqual([item["activity_id"] for item in filtered["daily_activities"]], [self.pool.pk])
+
+    def test_dates_are_visible_on_dashboard_and_in_both_exports(self):
+        first = self.day - timedelta(days=2)
+        middle = self.day - timedelta(days=1)
+        self.event(23, day=middle)
+        self.event(14, self.pool, day=self.day)
+        self.client.force_login(self.manager)
+        query = {"start": first.isoformat(), "end": self.day.isoformat()}
+        page = self.client.get(reverse("reports:dashboard"), query)
+        self.assertContains(page, "Participações por data")
+        self.assertContains(page, "Gerado em")
+        self.assertContains(page, f"{middle:%d/%m/%Y}")
+        generated = page.context["report"]["generated_at"]
+
+        response = self.client.get(reverse("reports:export", args=["excel"]), query)
+        self.assertIn(f"{first}-a-{self.day}.xlsx", response["Content-Disposition"])
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        daily = list(workbook["Por dia"].values)
+        self.assertEqual([row[0].date() for row in daily[1:]], [first, middle, self.day])
+        self.assertEqual([row[-1] for row in daily[1:]], [0, 1, 1])
+        self.assertEqual(workbook["Por dia"]["A2"].number_format, "dd/mm/yyyy")
+        self.assertEqual(list(workbook["Por dia e atividade"].values)[1][0].date(), middle)
+        self.assertEqual(workbook["Resumo"]["B2"].number_format, "dd/mm/yyyy")
+        self.assertEqual(workbook["Resumo"]["B6"].number_format, "dd/mm/yyyy hh:mm:ss")
+        self.assertEqual(workbook["Histórico"]["D2"].number_format, "dd/mm/yyyy hh:mm:ss")
+
+        # Lê o conteúdo real do PDF sem compressão, incluindo uma data que não é
+        # início, fim ou geração do relatório: ela precisa aparecer nas tabelas.
+        with patch("reportlab.rl_config.pageCompression", 0):
+            response = self.client.get(reverse("reports:export", args=["pdf"]), query)
+            pdf = b"".join(response.streaming_content)
+        self.assertTrue(pdf.startswith(b"%PDF-"))
+        self.assertIn(f"{first}-a-{self.day}.pdf", response["Content-Disposition"])
+        self.assertGreaterEqual(pdf.count(f"{middle:%d/%m/%Y}".encode()), 2)
+        self.assertIn(b"Gerado em:", pdf)
+        self.assertIn(f"{generated:%d/%m/%Y}".encode(), pdf)
+
+    def test_single_empty_day_exports_with_date_and_zero(self):
+        data = report_data(self.day, self.day)
+        self.assertEqual(data["days"], [
+            {"date": self.day, "morning": 0, "afternoon": 0, "night": 0, "total": 0},
+        ])
+        self.assertEqual(data["daily_activities"], [])
+        self.client.force_login(self.manager)
+        query = {"start": self.day.isoformat(), "end": self.day.isoformat()}
+        for kind, extension in [("excel", "xlsx"), ("pdf", "pdf")]:
+            response = self.client.get(reverse("reports:export", args=[kind]), query)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(f"contafluxo-{self.day}.{extension}", response["Content-Disposition"])
+            content = b"".join(response.streaming_content)
+            if kind == "excel":
+                workbook = load_workbook(BytesIO(content))
+                self.assertEqual(workbook["Por dia"]["A2"].value.date(), self.day)
+                self.assertEqual(workbook["Por dia"]["E2"].value, 0)
+            else:
+                self.assertTrue(content.startswith(b"%PDF-"))

@@ -153,6 +153,7 @@ As datas inicial e final são inclusivas. Cada consulta permite até **366 dias*
 O relatório apresenta:
 
 - Total de participações válidas no período.
+- Totais por data e turno, incluindo dias sem movimento, e detalhamento por data e atividade.
 - Movimento por atividade, inclusive de atividades inativas.
 - Totais por turno e faixas horárias de pico.
 - Gráfico e tabela de participações por hora.
@@ -178,8 +179,10 @@ A madrugada pertence ao turno da noite, mantendo a data local em que a participa
 
 | Formato | Conteúdo |
 | --- | --- |
-| **Excel** | Resumo, turnos, horas, atividades e histórico das operações com operador, horário e vínculo das correções. |
-| **PDF** | Resumo, turnos, atividades e totais por hora, com paginação automática. |
+| **Excel** | Resumo, totais por dia, por dia e atividade, turnos, horas, atividades e histórico das operações com operador, data, horário e vínculo das correções. |
+| **PDF** | Resumo, totais por dia, por dia e atividade, turnos, atividades e totais por hora, com paginação automática. |
+
+Os relatórios identificam o período consultado e a data e hora de geração. As datas são exibidas em **dd/mm/aaaa**, no fuso configurado. O nome dos arquivos identifica o dia ou intervalo do relatório. O detalhamento por dia e atividade lista as participações válidas; dias sem movimento aparecem com zero no total diário.
 
 A distribuição dos operadores não limita o relatório macro da gestão. Atribuir ou remover responsáveis não altera os resultados históricos.
 

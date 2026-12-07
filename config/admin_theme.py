@@ -11,7 +11,7 @@ UNFOLD = {
     "THEME": "light",
     "SHOW_BACK_BUTTON": True,
     "BORDER_RADIUS": "8px",
-    "STYLES": [lambda request: static("css/admin.css")],
+    "STYLES": [lambda request: static("css/admin.css") + "?v=20261207-layout-2"],
     "DASHBOARD_CALLBACK": "config.admin_theme.dashboard_callback",
     "COLORS": {
         "primary": {

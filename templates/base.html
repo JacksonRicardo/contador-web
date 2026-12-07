@@ -12,11 +12,11 @@
     </title>
     <link rel="stylesheet" href="{% static 'unfold/fonts/inter/styles.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261207-layout-2">
     {% block head %}
     {% endblock %}
   </head>
-  <body>
+  <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#content">Pular para o conteúdo</a>
     <header class="app-header">
       <div class="container app-nav">

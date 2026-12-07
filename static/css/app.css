@@ -9,7 +9,7 @@
   max-width: 1200px;
 }
 body {
-  min-height: 100vh; display: flex; flex-direction: column; font-size: 1rem; line-height: 1.6;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font-size: 1rem; line-height: 1.6;
 }
 .ui-icon {
   width: 21px; height: 21px; flex-shrink: 0; vertical-align: middle;
@@ -36,7 +36,7 @@ h3 {
   background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 8px #123e3b03;
 }
 .app-nav {
-  display: flex; align-items: center; gap: 2rem; min-height: 88px;
+  display: flex; align-items: center; gap: 1.5rem; min-height: 72px;
 }
 .brand {
   display: flex; align-items: center; gap: .65rem; color: var(--forest); font-size: 1.35rem; font-weight: 750;
@@ -119,14 +119,36 @@ h3 {
 .account-panel .form-text {
   font-size: .875rem; color: var(--muted); line-height: 1.6;
 }
+.account-panel {
+  max-width: 1020px; margin: 0 auto; display: grid; gap: 1.5rem;
+}
+.account-panel .password-guidance {
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .account-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "overview form" "guidance form"; grid-template-rows: auto 1fr;
+    gap: 1.5rem 2rem;
+  }
+  .account-overview {
+    grid-area: overview;
+  }
+  .account-panel .password-guidance {
+    grid-area: guidance; align-self: start;
+  }
+  .password-form {
+    grid-area: form;
+  }
+}
 .main-content {
-  padding-top: 2.5rem; padding-bottom: 3rem; flex: 1;
+  padding-top: 1.5rem; padding-bottom: 1.5rem; flex: 1; min-width: 0;
 }
 .eyebrow {
   font-size: .8125rem; font-weight: 650; letter-spacing: .1em; color: var(--teal);
 }
 .page-heading {
-  display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 2rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem;
 }
 .page-heading p {
   color: var(--muted); margin: 0;
@@ -214,13 +236,13 @@ h3 {
   width: 17px; height: 17px;
 }
 .activity-management-card {
-  height: 100%; display: flex; flex-direction: column;
+  height: 100%; display: flex; flex-direction: column; padding: 1.5rem;
 }
 .activity-management-card h2 {
   font-size: 1.375rem; font-weight: 650; overflow-wrap: anywhere;
 }
 .activity-team {
-  font-size: .875rem; color: var(--ink); padding: .85rem 0 1rem; overflow-wrap: anywhere;
+  font-size: .875rem; color: var(--ink); padding: .5rem 0; margin-bottom: .75rem; overflow-wrap: anywhere;
 }
 .activity-team > span {
   display: block; color: var(--muted); margin-bottom: .3rem;
@@ -307,10 +329,123 @@ button:disabled {
 }
 .app-footer {
   display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line);
-  padding-top: 1.2rem; padding-bottom: 1.5rem; color: var(--muted); font-size: .875rem;
+  padding-top: .75rem; padding-bottom: .75rem; color: var(--muted); font-size: .875rem;
 }
 .narrow {
-  max-width: 620px; margin: 1rem auto;
+  max-width: 620px; margin: 0 auto;
+}
+.form-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.form-heading h1 {
+  margin-bottom: 0;
+}
+.counter-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
+  grid-template-areas: "summary" "workspace" "help";
+}
+.counter-layout .daily-summary {
+  grid-area: summary; margin: 0;
+}
+.counter-layout .counter-workspace {
+  grid-area: workspace; width: 100%; min-width: 0;
+}
+.counter-layout > .count-help {
+  grid-area: help; margin: 0;
+}
+.counter-activity-title {
+  display: flex; align-items: center; gap: .75rem; min-width: 0;
+}
+.counter-activity-title h2 {
+  margin: 0;
+}
+.counter-sync {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .counter-layout {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr); column-gap: 1.5rem;
+    grid-template-areas: "summary workspace" "help workspace"; grid-template-rows: auto 1fr;
+  }
+  .counter-layout .daily-summary {
+    flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.5rem;
+  }
+  .counter-layout .daily-summary > div:first-child {
+    grid-template-columns: 1fr; gap: .35rem;
+  }
+  .counter-layout .daily-summary .eyebrow,
+  .counter-layout .daily-summary p,
+  .counter-layout .summary-count {
+    grid-column: 1; grid-row: auto;
+  }
+  .counter-layout .summary-count {
+    grid-row: 2;
+  }
+  .counter-layout .summary-note {
+    padding-top: 1rem; border-top: 1px solid #ffffff30;
+  }
+  .counter-card {
+    padding: 1.5rem;
+  }
+  .counter-card .activity-heading {
+    margin-bottom: .75rem;
+  }
+}
+@media (min-width: 992px) and (max-height: 740px) {
+  .app-nav {
+    min-height: 64px;
+  }
+  .main-content {
+    padding-top: .75rem; padding-bottom: .75rem;
+  }
+  .app-footer {
+    padding-top: .5rem; padding-bottom: .5rem;
+  }
+  .page-heading {
+    margin-bottom: 1rem;
+  }
+  .page-heading h1 {
+    font-size: 2rem; margin-top: .25rem; margin-bottom: .4rem;
+  }
+  .counter-page-heading .eyebrow {
+    display: none;
+  }
+  .counter-card {
+    padding: 1.25rem;
+  }
+  .counter-card .activity-count {
+    font-size: 3.5rem;
+  }
+  .counter-card .count-caption {
+    margin-bottom: 1rem;
+  }
+  .counter-card .count-form button {
+    height: 56px;
+  }
+  .counter-sync {
+    margin-top: .75rem;
+  }
+  .activity-form .panel {
+    padding: 1.25rem;
+  }
+  .activity-form .form-heading h1 {
+    font-size: 1.75rem;
+  }
+  .activity-form .form-label {
+    margin-bottom: .35rem;
+  }
+  .activity-form fieldset > p {
+    margin-bottom: .5rem;
+  }
+  .activity-form .operator-options {
+    padding: .5rem .75rem;
+  }
+  .activity-form .mb-3 {
+    margin-bottom: .625rem!important;
+  }
+  .activity-form form.mt-3 {
+    margin-top: .75rem!important;
+  }
 }
 .delete-dialog {
   width: min(520px, calc(100% - 2rem)); max-height: calc(100% - 2rem); margin: auto;
@@ -330,10 +465,10 @@ button:disabled {
   display: flex; gap: .7rem; flex-shrink: 0;
 }
 .report-filters {
-  padding:1.3rem 1.7rem
+  padding:1rem 1.5rem
 }
 .metric-card {
-  min-height: 175px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 150px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
   gap: .6rem;
 }
 .metric-card>span:last-child {
@@ -352,7 +487,7 @@ button:disabled {
   font-size: 1.6rem; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere;
 }
 .shift-row {
-  margin-top:1.6rem
+  margin-top:1.1rem
 }
 .progress {
   height: 10px; margin-top: .8rem; background: #edf2ef; border-radius: 10px;
@@ -397,9 +532,21 @@ button:disabled {
 summary {
   color: var(--teal); font-weight: 600; cursor: pointer;
 }
+.login-page {
+  min-height: 100vh; min-height: 100dvh;
+}
+.login-page .app-nav {
+  min-height: 72px;
+}
+.login-page .main-content {
+  display: grid; align-content: center; padding-top: 1.5rem; padding-bottom: 1.5rem;
+}
+.login-page .app-footer {
+  padding-top: .75rem; padding-bottom: .75rem;
+}
 .login-layout {
   display: grid; grid-template-columns: 1.1fr 1fr; gap: 5rem; align-items: center; max-width: 1020px;
-  margin: 2.5rem auto;
+  width: 100%; margin: 0 auto;
 }
 .login-intro h1 {
   font-size: clamp(2.6rem,4.3vw,3.6rem); margin: 1.2rem 0 1.25rem; letter-spacing: -.055em;
@@ -417,16 +564,33 @@ summary {
   display: grid; place-items: center; width: 38px; height: 38px; background: var(--mint); color: var(--teal); border-radius: 11px;
 }
 .login-support {
-  margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.6;
+  margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.6;
 }
 .login-panel {
-  padding:2.5rem
+  padding:2rem
 }
 .login-panel h2 {
-  font-size: 1.75rem; margin: 1rem 0 .6rem;
+  font-size: 1.75rem; margin: .65rem 0 .6rem;
 }
 .login-panel form {
-  margin-top:2rem
+  margin-top:1.25rem
+}
+@media (min-width: 768px) and (max-height: 740px) {
+  .login-page .app-nav {
+    min-height: 64px;
+  }
+  .login-page .main-content {
+    padding-top: 1rem; padding-bottom: 1rem;
+  }
+  .login-panel {
+    padding: 1.5rem;
+  }
+  .login-panel form {
+    margin-top: 1rem;
+  }
+  .login-features {
+    gap: .75rem; margin-top: 1.5rem;
+  }
 }
 .skip-link {
   position: absolute; top: -80px; left: 1rem; background: #fff; padding: .8rem; z-index: 20;
@@ -490,7 +654,7 @@ summary {
     font-size: .875rem; padding: .5rem .65rem;
   }
   .main-content {
-    padding-top:1.75rem
+    padding-top: 1.25rem; padding-bottom: 1.25rem;
   }
   .page-heading {
     flex-direction: column; gap: 1rem;
@@ -547,22 +711,13 @@ summary {
     min-height:150px
   }
   .login-layout {
-    display: block; margin: 1rem auto; max-width: 440px;
+    display: block; max-width: 440px;
   }
   .login-intro {
-    margin-bottom:2rem
-  }
-  .login-intro h1 {
-    font-size: 2.25rem; margin: .65rem 0 .75rem;
-  }
-  .login-features {
     display:none
   }
   .login-panel {
     padding:1.5rem
-  }
-  .login-intro p {
-    font-size:.95rem
   }
   .export-actions {
     width:100%
@@ -600,9 +755,21 @@ summary {
   .counter-card .activity-description { min-height: 0; margin-bottom: .5rem; }
   .counter-card h2 { font-size: 1.5rem; }
   .counter-card .activity-count { font-size: 3.8rem; }
+  .counter-card .activity-heading { align-items: flex-start; }
+  .counter-card .subtle-label { font-size: .7rem; max-width: 70px; text-align: right; }
   .counter-card .count-caption { margin-bottom: 1rem; }
   .counter-sync { align-items: flex-start; font-size: .875rem; }
   .counter-sync .ui-icon { margin-top: .2rem; }
   .activity-picker { gap: .65rem; }
   .activity-picker .btn { padding-left: .7rem; padding-right: .7rem; }
+}
+@media (max-width: 575px) {
+  .app-nav { gap: .5rem; }
+  .brand-copy strong { font-size: 1.1rem; }
+  .user-menu { gap: .25rem; }
+  .user-name { max-width: 85px; padding: .35rem .25rem; }
+  .user-account-action { font-size: .75rem; white-space: nowrap; }
+  .logout { padding: .5rem .6rem; }
+  .nav-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nav-links a { justify-content: center; font-size: .8125rem; padding: .5rem .2rem; }
 }

@@ -8,9 +8,10 @@
   atividade · ContaFluxo
 {% endblock %}
 {% block content %}
-  <div class="narrow">
-    <a class="btn btn-outline-secondary back-link" href="{% url 'activities:index' %}" aria-label="Voltar para todas as atividades">Voltar</a>
-    <section class="panel mt-4">
+  <div class="narrow activity-form">
+    <section class="panel">
+      <div class="form-heading">
+      <div>
       <span class="eyebrow">ORGANIZAÇÃO</span>
       <h1 class="h2">
         {% if activity %}
@@ -19,9 +20,12 @@
           Nova atividade
         {% endif %}
       </h1>
-      <form method="post" class="mt-4">{% csrf_token %}{{ form.non_field_errors }}
+      </div>
+      <a class="btn btn-outline-secondary back-link" href="{% url 'activities:index' %}" aria-label="Voltar para todas as atividades">Voltar</a>
+      </div>
+      <form method="post" class="mt-3">{% csrf_token %}{{ form.non_field_errors }}
         {% for field in form %}
-          <div class="mb-4">
+          <div class="mb-3">
             {% if field.name == 'operators' %}
               <fieldset aria-describedby="operators-help">
                 <legend class="form-label">{{ field.label|capfirst }}</legend>
