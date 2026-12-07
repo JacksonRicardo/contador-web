@@ -41,8 +41,8 @@ Use o resultado em `DJANGO_SECRET_KEY`. Preencha os demais campos:
 | --- | --- |
 | `DJANGO_SECRET_KEY` | Chave gerada, com pelo menos 50 caracteres. |
 | `DJANGO_DEBUG` | `False` |
-| `DJANGO_ALLOWED_HOSTS` | Domínio final do projeto, por exemplo `SEU-PROJETO.vercel.app`, sem `https://`. |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | O mesmo domínio, com `https://`. |
+| `DJANGO_ALLOWED_HOSTS` | Opcional para domínios adicionais, sem `https://`. Os domínios fornecidos pela Vercel são reconhecidos automaticamente. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Opcional para origens adicionais, com `https://`. |
 | `DJANGO_TIME_ZONE` | `America/Sao_Paulo` |
 | `DJANGO_TRUST_PROXY` | `True` para o ambiente Vercel. |
 | `DB_ENGINE` | `postgresql` |
@@ -100,7 +100,11 @@ Para a Vercel, use os campos de **Transaction pooler**, com a porta exibida pelo
 
 No painel Vercel, digite os valores sem aspas extras. Não envie o arquivo `.env.production.local` e não cadastre `DJANGO_ENV_FILE`: essa variável é somente para selecionar um arquivo ao rodar comandos no computador.
 
-Confirme o domínio em `DJANGO_ALLOWED_HOSTS` e em `DJANGO_CSRF_TRUSTED_ORIGINS`. Você pode informar múltiplos domínios separados por vírgulas se adicionar um domínio próprio.
+O projeto reconhece automaticamente os domínios de produção, branch e deployment informados pela Vercel. Mantenha **Enable access to System Environment Variables** ativado nas configurações de variáveis da plataforma. Isso permite publicar antes de conhecer o domínio atribuído, sem liberar `*.vercel.app` para todos os projetos. [Variáveis de sistema da Vercel](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+Para autorizar domínios adicionais, preencha `DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS`, separados por vírgulas. Não importe o texto de exemplo `SEU-PROJETO.vercel.app` como se fosse um domínio real.
+
+Se você já tem um arquivo `.env.vercel.local` preparado, use o botão **Import .env** e selecione esse arquivo. Ele é uma cópia para importação no painel, usa a porta do Transaction pooler e fica ignorado pelo Git. O `.env.production.local` pode continuar usando a porta do Session pooler para os comandos locais.
 
 Caso utilize deployments de **Preview**, configure um banco separado para eles. Não aponte testes de preview para as contagens de produção.
 

@@ -1,4 +1,5 @@
 import os
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -14,8 +15,18 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("Defina DJANGO_SECRET_KEY em .env com pelo menos 50 caracteres.")
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1" if DEBUG else "").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [h.strip() for h in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if h.strip()]
+# Usa somente domínios fornecidos pelo ambiente da plataforma, nunca por cabeçalhos.
+if os.getenv("VERCEL") == "1":
+    for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        domain = os.getenv(variable, "").strip().lower()
+        if domain and "." in domain and re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", domain):
+            if domain not in ALLOWED_HOSTS:
+                ALLOWED_HOSTS.append(domain)
+            origin = f"https://{domain}"
+            if origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(origin)
 INSTALLED_APPS = [
     "unfold",
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",

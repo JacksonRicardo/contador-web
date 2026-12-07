@@ -18,7 +18,7 @@ class DeploymentSettingsTests(SimpleTestCase):
             env_file.write_text(content, encoding="utf-8")
             # Não reutiliza a chave ou as credenciais do ambiente que roda os testes.
             env = {key: value for key, value in os.environ.items()
-                   if not key.startswith(("DJANGO_", "POSTGRES_")) and key != "DB_ENGINE"}
+                   if not key.startswith(("DJANGO_", "POSTGRES_", "VERCEL_")) and key not in ("DB_ENGINE", "VERCEL")}
             env.update({
                 "DJANGO_SETTINGS_MODULE": "config.settings", "DJANGO_ENV_FILE": str(env_file),
                 "DJANGO_SECRET_KEY": "deployment-tests-only-secret-with-more-than-fifty-characters-825!",
@@ -33,6 +33,7 @@ print(json.dumps({
     'age': db.get('CONN_MAX_AGE'), 'disable_cursors': db.get('DISABLE_SERVER_SIDE_CURSORS'),
     'options': db.get('OPTIONS'), 'secure_cookie': settings.SESSION_COOKIE_SECURE,
     'proxy': getattr(settings, 'SECURE_PROXY_SSL_HEADER', None),
+    'hosts': settings.ALLOWED_HOSTS, 'origins': settings.CSRF_TRUSTED_ORIGINS,
 }))
 """
             result = subprocess.run([sys.executable, "-c", code], env=env, cwd=ROOT,
@@ -62,3 +63,22 @@ print(json.dumps({
             "POSTGRES_DB": "platform_db",
         })
         self.assertEqual(settings["name"], "platform_db")
+
+    def test_vercel_domains_are_added_with_explicit_hosts_preserved(self):
+        settings = self.read_settings("DB_ENGINE=postgresql\nDJANGO_DEBUG=False\nDJANGO_ALLOWED_HOSTS=custom.example.com\n", {
+            "VERCEL": "1", "VERCEL_URL": "deployment.vercel.app", "VERCEL_BRANCH_URL": "main.vercel.app",
+            "VERCEL_PROJECT_PRODUCTION_URL": "custom.example.com",
+        })
+        self.assertCountEqual(settings["hosts"], ["custom.example.com", "deployment.vercel.app", "main.vercel.app"])
+        self.assertCountEqual(settings["origins"], ["https://custom.example.com", "https://deployment.vercel.app", "https://main.vercel.app"])
+
+    def test_platform_domains_are_ignored_outside_vercel_and_invalid_hosts_are_rejected(self):
+        settings = self.read_settings("DB_ENGINE=postgresql\nDJANGO_DEBUG=False\n", {
+            "VERCEL_URL": "deployment.vercel.app",
+        })
+        self.assertEqual(settings["hosts"], [])
+        settings = self.read_settings("DB_ENGINE=postgresql\nDJANGO_DEBUG=False\n", {
+            "VERCEL": "1", "VERCEL_URL": "https://invalid.example.com/path", "VERCEL_PROJECT_PRODUCTION_URL": "*.vercel.app",
+        })
+        self.assertEqual(settings["hosts"], [])
+        self.assertEqual(settings["origins"], [])
