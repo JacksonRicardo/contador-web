@@ -88,7 +88,7 @@ Execute migrações futuras de forma controlada pelo mesmo procedimento. Elas n�
 4. Use o preset **Django** detectado pela plataforma.
 5. Mantenha os comandos de instalação e build padrão da integração Django.
 
-O arquivo `.python-version` seleciona Python **3.14**. As dependências de `requirements.txt` usam as restrições de `requirements-lock.txt` para manter as versões verificadas. [Versões de Python na Vercel](https://vercel.com/docs/functions/runtimes/python/python-version).
+O arquivo `.python-version` seleciona Python **3.14**. O arquivo `requirements.txt` lista diretamente as versões verificadas de `requirements-lock.txt` para manter a instalação reproduzível na Vercel. [Versões de Python na Vercel](https://vercel.com/docs/functions/runtimes/python/python-version).
 
 Se houver opção de região da função, escolha a mesma região do banco ou uma próxima para reduzir o caminho entre aplicação e banco.
 

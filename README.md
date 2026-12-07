@@ -288,7 +288,7 @@ Depois de atualizar os arquivos do projeto:
 
 Reinicie o servidor. Se o navegador mantiver estilos antigos, use **Ctrl+F5**.
 
-`requirements-lock.txt` registra as versões verificadas; `requirements.txt` define as faixas permitidas e aplica esse arquivo como restrição para reproduzir a instalação na Vercel. Ao atualizar dependências, execute as verificações e atualize o arquivo de versões fixas.
+`requirements-lock.txt` e `requirements.txt` mantêm as versões verificadas para reproduzir a instalação localmente e na Vercel (sem diretivas `-c` ou `-r` em `requirements.txt`, que não são aceitas pelo parser de build da plataforma). Ao atualizar dependências, execute as verificações e atualize ambos os arquivos.
 
 ### Verificações
 
