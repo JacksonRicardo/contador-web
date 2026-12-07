@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class DeploymentSettingsTests(SimpleTestCase):
-    def read_settings(self, content, overrides=None):
+    def read_settings(self, content, overrides=None, code=None):
         with TemporaryDirectory() as directory:
             env_file = Path(directory) / ".env.production.local"
             env_file.write_text(content, encoding="utf-8")
@@ -24,7 +24,7 @@ class DeploymentSettingsTests(SimpleTestCase):
                 "DJANGO_SECRET_KEY": "deployment-tests-only-secret-with-more-than-fifty-characters-825!",
                 **(overrides or {}),
             })
-            code = """
+            code = code or """
 import json
 from django.conf import settings
 db = settings.DATABASES['default']
@@ -82,3 +82,10 @@ print(json.dumps({
         })
         self.assertEqual(settings["hosts"], [])
         self.assertEqual(settings["origins"], [])
+
+    def test_settings_serialize_without_django_setup(self):
+        data = self.read_settings(
+            "DB_ENGINE=postgresql\nDJANGO_DEBUG=False\n",
+            code="import json; from django.conf import settings; _ = settings.DEBUG; print(json.dumps(settings._wrapped.__dict__, default=str))",
+        )
+        self.assertEqual(data["UNFOLD"]["SITE_URL"], "/")
