@@ -18,6 +18,13 @@ def file_response(buffer, extension, content_type, start, end):
     return FileResponse(buffer, as_attachment=True, filename=f"contafluxo-{period}.{extension}", content_type=content_type)
 
 
+def daily_activity_rows(data):
+    daily_totals = {(item["date"], item["activity_id"]): item["total"] for item in data["daily_activities"]}
+    activities = sorted(data["activities"], key=lambda item: item["activity__name"])
+    return [[day["date"], activity["activity__name"], daily_totals.get((day["date"], activity["activity_id"]), 0)]
+            for day in data["days"] for activity in activities]
+
+
 def excel_response(data):
     book = Workbook()
     summary = book.active
@@ -38,7 +45,7 @@ def excel_response(data):
         "Turnos": [["Turno", "Horário", "Total", "Hora de pico", "Contagens no pico"]]
         + [[s["name"], s["range"], s["total"], s["peak_hour"], s["peak_total"]] for s in data["shifts"]],
         "Por hora": [["Hora local", "Total"]] + [[h["label"], h["total"]] for h in data["hours"]],
-        "Atividades": [["Atividade", "Total"]] + [[a["activity__name"], a["total"]] for a in data["activities"]],
+        "Atividades": [["Data", "Atividade", "Total"]] + daily_activity_rows(data),
     }
     for name, rows in sheets.items():
         sheet = book.create_sheet(name)
@@ -92,11 +99,10 @@ def pdf_response(data):
          + [[f"{day['date']:%d/%m/%Y}", str(day["morning"]), str(day["afternoon"]), str(day["night"]), str(day["total"])]
             for day in data["days"]]),
         ("Por dia e atividade", [["Data", "Atividade", "Total"]]
-         + ([[f"{item['date']:%d/%m/%Y}", item["activity__name"], str(item["total"])] for item in data["daily_activities"]]
-            or [["—", "Nenhuma participação válida no período.", "0"]])),
+         + ([[f"{day:%d/%m/%Y}", name, str(total)] for day, name, total in daily_activity_rows(data)]
+            or [["—", "Nenhuma atividade no período.", "0"]])),
         ("Por turno", [["Turno", "Horário", "Total", "Hora de pico", "Contagens no pico"]]
          + [[s["name"], s["range"], str(s["total"]), s["peak_hour"], str(s["peak_total"])] for s in data["shifts"]]),
-        ("Por atividade", [["Atividade", "Total"]] + [[a["activity__name"], str(a["total"])] for a in data["activities"]]),
         ("Por hora", [["Hora local", "Total"]] + [[h["label"], str(h["total"])] for h in data["hours"]]),
     ]
     for title, rows in sections:

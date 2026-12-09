@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
+from reportlab.platypus import Table
 
 from activities.models import Activity
 from counter.models import CountEvent
@@ -84,8 +85,8 @@ class ReportTests(TestCase):
         self.assertContains(page, "O movimento em números.")
         response = self.client.get(reverse("reports:export", args=["excel"]), query)
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
-        self.assertEqual(workbook["Atividades"]["A2"].value, self.park.name)
-        self.assertEqual(workbook["Atividades"]["A2"].data_type, "s")
+        self.assertEqual(workbook["Atividades"]["B2"].value, self.park.name)
+        self.assertEqual(workbook["Atividades"]["B2"].data_type, "s")
         self.assertEqual(workbook["Por dia e atividade"]["B2"].value, self.park.name)
         self.assertEqual(workbook["Por dia e atividade"]["B2"].data_type, "s")
         self.assertEqual(workbook["Histórico"].max_row, 2)
@@ -203,5 +204,56 @@ class ReportTests(TestCase):
                 workbook = load_workbook(BytesIO(content))
                 self.assertEqual(workbook["Por dia"]["A2"].value.date(), self.day)
                 self.assertEqual(workbook["Por dia"]["E2"].value, 0)
+                self.assertEqual(list(workbook["Atividades"].values), [
+                    ("Data", "Atividade", "Total"),
+                    (datetime.combine(self.day, datetime.min.time()), "Parquinho", 0),
+                    (datetime.combine(self.day, datetime.min.time()), "Piscina", 0),
+                ])
             else:
                 self.assertTrue(content.startswith(b"%PDF-"))
+
+    def test_exports_list_daily_activity_totals_including_zeros_and_respect_filter(self):
+        first = self.day - timedelta(days=2)
+        middle = self.day - timedelta(days=1)
+        self.event(23, day=first)  # A data local deve ser preservada.
+        self.event(9, day=first)
+        self.event(0, self.pool, day=middle)
+        original = self.event(9, day=middle)
+        self.event(15, delta=-1, original=original, day=middle)
+        self.event(10, day=first - timedelta(days=1))
+        self.event(10, self.pool, day=self.day + timedelta(days=1))
+        self.client.force_login(self.manager)
+        expected = [
+            (first, "Parquinho", 2), (first, "Piscina", 0),
+            (middle, "Parquinho", 0), (middle, "Piscina", 1),
+            (self.day, "Parquinho", 0), (self.day, "Piscina", 0),
+        ]
+        for activity in (None, self.pool):
+            with self.subTest(activity=activity):
+                query = {"start": first.isoformat(), "end": self.day.isoformat()}
+                if activity:
+                    query["activity"] = activity.pk
+                response = self.client.get(reverse("reports:export", args=["excel"]), query)
+                workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+                sheet = workbook["Atividades"]
+                rows = list(sheet.values)
+                self.assertEqual(rows[0], ("Data", "Atividade", "Total"))
+                self.assertEqual([(day.date(), name, total) for day, name, total in rows[1:]],
+                                 [row for row in expected if not activity or row[1] == activity.name])
+                self.assertEqual(sheet["A2"].number_format, "dd/mm/yyyy")
+                self.assertEqual(sheet.auto_filter.ref, sheet.dimensions)
+                self.assertEqual(sum(row[2] for row in rows[1:]), workbook["Resumo"]["B7"].value)
+
+                # Inspeciona as células entregues ao ReportLab e gera o PDF real.
+                with patch("reports.exports.Table", wraps=Table) as tables:
+                    response = self.client.get(reverse("reports:export", args=["pdf"]), query)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertTrue(b"".join(response.streaming_content).startswith(b"%PDF-"))
+                pdf_tables = [[[cell.getPlainText() for cell in row] for row in call.args[0]]
+                              for call in tables.call_args_list]
+                activity_tables = [rows for rows in pdf_tables if rows[0] == ["Data", "Atividade", "Total"]]
+                self.assertEqual(activity_tables, [[
+                    ["Data", "Atividade", "Total"],
+                    *[[f"{day:%d/%m/%Y}", name, str(total)] for day, name, total in expected
+                      if not activity or name == activity.name],
+                ]])

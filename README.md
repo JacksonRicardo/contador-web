@@ -180,9 +180,11 @@ A madrugada pertence ao turno da noite, mantendo a data local em que a participa
 | Formato | Conteúdo |
 | --- | --- |
 | **Excel** | Resumo, totais por dia, por dia e atividade, turnos, horas, atividades e histórico das operações com operador, data, horário e vínculo das correções. |
-| **PDF** | Resumo, totais por dia, por dia e atividade, turnos, atividades e totais por hora, com paginação automática. |
+| **PDF** | Resumo, totais por dia, por dia e atividade, turnos e totais por hora, com paginação automática. |
 
 Os relatórios identificam o período consultado e a data e hora de geração. As datas são exibidas em **dd/mm/aaaa**, no fuso configurado. O nome dos arquivos identifica o dia ou intervalo do relatório. O detalhamento por dia e atividade lista as participações válidas; dias sem movimento aparecem com zero no total diário.
+
+No Excel, a aba **Atividades** e, no PDF, a tabela **Por dia e atividade** apresentam **Data | Atividade | Total**, com uma linha por atividade em cada dia do período e total zero quando não há contagens. O filtro de atividade também se aplica a essas tabelas.
 
 A distribuição dos operadores não limita o relatório macro da gestão. Atribuir ou remover responsáveis não altera os resultados históricos.
 
