@@ -336,3 +336,7 @@ O bloqueio de login usa `REMOTE_ADDR`, sem confiar em IPs fornecidos pelo client
 Os arquivos `.env`, `db.sqlite3`, `.venv` e `staticfiles/` ficam fora do controle de versão. Preserve o banco e a configuração do ambiente ao atualizar o projeto.
 
 Documentação das ferramentas: [Django](https://docs.djangoproject.com/en/5.2/), [Django Unfold](https://unfoldadmin.com/docs/), [Django Axes](https://django-axes.readthedocs.io/en/stable/2_installation.html) e [implantação do Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
+
+---
+
+Desenvolvido com dedicação por Jackson Ricardo.
